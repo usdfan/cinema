@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" fill="none">
+  <rect width="960" height="540" fill="#F5F6F8"/>
+  <rect x="48" y="42" width="864" height="456" rx="20" fill="#111318"/>
+  <defs>
+    <radialGradient id="projBeam" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(260 220) rotate(22) scale(540 310)">
+      <stop stop-color="#C92A2A" stop-opacity="0.34"/>
+      <stop offset="0.55" stop-color="#222733" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#111318" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="48" y="42" width="864" height="456" rx="20" fill="url(#projBeam)"/>
+  <!-- Film strip architectural framing -->
+  <rect x="84" y="78" width="540" height="304" rx="12" fill="#0B0D11" stroke="#262B36" stroke-width="2"/>
+  <circle cx="354" cy="230" r="44" fill="#C92A2A"/>
+  <path d="M342 211L376 230L342 249V211Z" fill="#FFFFFF"/>
+  <rect x="108" y="346" width="492" height="5" rx="2.5" fill="#2A303C"/>
+  <rect x="108" y="346" width="218" height="5" rx="2.5" fill="#C92A2A"/>
+  <!-- Side playlist panel -->
+  <rect x="648" y="78" width="228" height="304" rx="12" fill="#171A22" stroke="#262B36" stroke-width="1.5"/>
+  <rect x="670" y="102" width="96" height="12" rx="4" fill="#F5F6F8"/>
+  <rect x="670" y="132" width="54" height="34" rx="6" fill="#C92A2A"/>
+  <rect x="734" y="132" width="54" height="34" rx="6" fill="#232834"/>
+  <rect x="798" y="132" width="54" height="34" rx="6" fill="#232834"/>
+  <rect x="670" y="176" width="54" height="34" rx="6" fill="#232834"/>
+  <rect x="734" y="176" width="54" height="34" rx="6" fill="#232834"/>
+  <rect x="798" y="176" width="54" height="34" rx="6" fill="#232834"/>
+  <rect x="670" y="232" width="182" height="1" fill="#262B36"/>
+  <rect x="670" y="252" width="140" height="10" rx="4" fill="#9CA3AF"/>
+  <rect x="670" y="274" width="182" height="28" rx="6" fill="#232834"/>
+  <rect x="670" y="312" width="182" height="28" rx="6" fill="#232834"/>
+  <!-- Bottom title bar -->
+  <text x="84" y="438" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="34" font-weight="700" letter-spacing="-0.8">LightSNS 影视中心</text>
+  <text x="84" y="468" fill="#9CA3AF" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="16">内置多源聚合 · M3U8 智能去广告 · 剧场熄灯放映</text>
+</svg>

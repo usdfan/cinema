@@ -1,0 +1,3 @@
+module-id = "usdfan-pc-page-cinema"
+frontend-only = false
+cargo-package = "usdfan-pc-page-cinema"

@@ -1,0 +1,66 @@
+/* LightSNS 移动端影视中心补充样式（搭配 module.css 共用设计 Token） */
+
+.ls-mb-cinema {
+    min-height: 100%;
+    background: #f5f6f8;
+}
+
+.ls-mb-cinema .usdfan-cinema-root {
+    width: 100%;
+    max-width: 100%;
+    padding: 0 14px 88px;
+}
+
+.ls-mb-cinema.has-own-nav .cn-mb-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    padding-top: calc(10px + env(safe-area-inset-top, 0px));
+    padding-bottom: 10px;
+    padding-inline: 14px;
+    margin-inline: -14px;
+    margin-bottom: 14px;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid #e5e8ee;
+}
+
+.ls-mb-cinema .cn-topbar {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    padding: 0;
+    margin-bottom: 0;
+}
+
+.ls-mb-cinema .cn-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px 10px;
+}
+
+.ls-mb-cinema .cn-stage {
+    margin-inline: -14px;
+    border-radius: 0;
+    grid-template-columns: 1fr;
+}
+
+.ls-mb-cinema .cn-stage-dock {
+    max-height: 360px;
+}
+
+.ls-mb-cinema .cn-ep-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.ls-mb-cinema .cn-continue-rail {
+    grid-auto-columns: 224px;
+}
+
+@media (max-width: 375px) {
+    .ls-mb-cinema .cn-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .ls-mb-cinema .cn-ep-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}

@@ -1,0 +1,248 @@
+{
+  "name": "影视中心",
+  "title": "影视中心设置",
+  "icon": "remix-icon ri-film-line",
+  "description": "PC 与移动端双端共用以下路由、内置与自定义播放源、M3U8 去广告及内容合规配置。",
+  "tabs": [
+    {
+      "title": "基础与路由",
+      "icon": "remix-icon ri-settings-3-line",
+      "fields": [
+        {
+          "type": "notice",
+          "style": "info",
+          "content": "本模块仅对已登录用户开放浏览、聚合搜索与播放，收藏、断点续播进度、搜索历史与片头片尾跳过设置会自动随账号在 PC 与移动端云同步。"
+        },
+        {
+          "id": "usdfan_cinema_route",
+          "type": "text",
+          "title": "页面路由",
+          "default": "/cinema",
+          "placeholder": "/cinema",
+          "desc": "影视中心访问地址，PC 与移动端共用同一路由（默认 /cinema）。"
+        },
+        {
+          "id": "usdfan_cinema_platform",
+          "type": "select",
+          "title": "启用平台",
+          "default": "any",
+          "options": {
+            "any": "双端通用（PC + 移动端）",
+            "pc": "仅电脑端",
+            "mobile": "仅移动端"
+          },
+          "desc": "控制该路由对哪些端生效；移动端另可在底部 Tab 设置中选择「影视中心」。"
+        },
+        {
+          "id": "usdfan_cinema_title",
+          "type": "text",
+          "title": "频道名称",
+          "default": "影视中心",
+          "placeholder": "影视中心",
+          "desc": "显示在影院导航栏与浏览器标题中的名称。"
+        },
+        {
+          "id": "usdfan_cinema_default_engine",
+          "type": "select",
+          "title": "首页默认内容引擎",
+          "default": "douban",
+          "options": {
+            "douban": "豆瓣热门榜单优先（异常时自动切回片库直览）",
+            "library": "片库直览优先（直接展示主播放源最新片单）"
+          },
+          "desc": "决定打开影视中心首页时优先加载的发现流，用户随时可在顶部切换。"
+        },
+        {
+          "id": "usdfan_cinema_default_library_source",
+          "type": "text",
+          "title": "片库直览默认主源标识",
+          "default": "lzzy",
+          "placeholder": "lzzy",
+          "desc": "填写已启用播放源的 key（例如 lzzy、snzy、zuid、wjzy）；若未命中则自动取首个可用源。"
+        }
+      ]
+    },
+    {
+      "title": "播放源管理",
+      "icon": "remix-icon ri-server-line",
+      "fields": [
+        {
+          "type": "notice",
+          "style": "info",
+          "content": "内置源均采用公开标准 MacCMS v10 JSON 采集接口。管理员进入影视中心页面后，可在顶栏右侧一键检测所有源的实时连通性与延迟。"
+        },
+        {
+          "id": "usdfan_cinema_builtin_sources",
+          "type": "checkbox",
+          "title": "内置播放源",
+          "inline": true,
+          "default": ["lzzy", "snzy", "zuid", "wjzy", "subo", "jszy", "tyys", "ukzy", "hnzy", "mdzy"],
+          "options": {
+            "lzzy": "量子资源 (lzzy)",
+            "snzy": "索尼资源 (snzy)",
+            "zuid": "最大资源 (zuid)",
+            "wjzy": "无尽资源 (wjzy)",
+            "subo": "速播资源 (subo)",
+            "jszy": "极速资源 (jszy)",
+            "tyys": "天涯资源 (tyys)",
+            "ukzy": "U酷资源 (ukzy)",
+            "hnzy": "红牛资源 (hnzy)",
+            "mdzy": "魔都资源 (mdzy)",
+            "bfzy": "暴风资源 (bfzy)",
+            "ffzy": "非凡影视 (ffzy)"
+          },
+          "desc": "勾选需要启用的内置 MacCMS v10 播放源，建议保持 6–10 个以兼顾覆盖率与搜索速度。"
+        },
+        {
+          "id": "usdfan_cinema_custom_sources",
+          "type": "group",
+          "title": "自定义采集源",
+          "button_title": "添加播放源",
+          "title_field": "name",
+          "fields": [
+            {
+              "id": "key",
+              "type": "text",
+              "title": "源标识 (key)",
+              "placeholder": "例如：myvod",
+              "desc": "仅支持字母、数字、下划线或连字符，若与内置源重名将覆盖内置地址。"
+            },
+            {
+              "id": "name",
+              "type": "text",
+              "title": "显示名称",
+              "placeholder": "例如：自建高清源"
+            },
+            {
+              "id": "api",
+              "type": "text",
+              "title": "MacCMS JSON 接口地址",
+              "placeholder": "https://example.com/api.php/provide/vod/",
+              "desc": "须为完整 http(s):// 地址，兼容标准 ?ac=videolist JSON 响应。"
+            },
+            {
+              "id": "enabled",
+              "type": "switcher",
+              "title": "启用该源",
+              "default": true
+            }
+          ]
+        },
+        {
+          "id": "usdfan_cinema_sub_url",
+          "type": "text",
+          "title": "LunaTV 兼容远程订阅链接",
+          "default": "",
+          "placeholder": "https://example.com/lunatv-config.json",
+          "desc": "可选。填写符合 LunaTV/MoonTV 格式（含 api_site 对象）的 JSON 链接，服务端每小时自动缓存同步。"
+        },
+        {
+          "id": "usdfan_cinema_extra_json",
+          "type": "code",
+          "code_type": "json",
+          "rows": 8,
+          "title": "LunaTV 兼容 JSON 源配置",
+          "default": "",
+          "placeholder": "{\"api_site\": {\"demo\": {\"name\": \"示例源\", \"api\": \"https://example.com/api.php/provide/vod/\"}}}",
+          "desc": "可选。直接粘贴 LunaTV / MoonTV 的 api_site JSON 片段即可批量导入。"
+        }
+      ]
+    },
+    {
+      "title": "去广告与播放",
+      "icon": "remix-icon ri-shield-check-line",
+      "fields": [
+        {
+          "id": "usdfan_cinema_adblock_mode",
+          "type": "select",
+          "title": "默认 M3U8 去广告模式",
+          "default": "smart",
+          "options": {
+            "smart": "智能切除（推荐：自动识别并切除插播广告段，带 30% 防误杀保护）",
+            "gentle": "温和兼容（仅切除含广告标记/特征路径与重复插播段）",
+            "off": "关闭（原样播放原始 M3U8）"
+          },
+          "desc": "用户也可在播放页右侧「去广告与跳过」面板中实时切换档位。"
+        },
+        {
+          "id": "usdfan_cinema_backend_clean",
+          "type": "switcher",
+          "title": "开启后端零带宽 M3U8 文本清洗兜底",
+          "default": true,
+          "desc": "当个别播放源未开放浏览器 CORS 时，由服务端仅拉取清洗数十 KB 的 M3U8 文本并将 TS 指向原始 CDN 绝对地址，不消耗站点视频带宽。"
+        },
+        {
+          "id": "usdfan_cinema_auto_optimize",
+          "type": "switcher",
+          "title": "多源匹配自动测速优选",
+          "default": true,
+          "desc": "从豆瓣榜单进入播放时，自动并发检测可用源的分辨率与首片速度并优先播放最快高清源。"
+        },
+        {
+          "id": "usdfan_cinema_search_timeout_ms",
+          "type": "spinner",
+          "title": "单源请求超时时间",
+          "default": 8000,
+          "min": 3000,
+          "max": 20000,
+          "step": 1000,
+          "unit": "毫秒",
+          "desc": "服务端向上游采集站发起单源搜索或详情请求的超时阈值。"
+        }
+      ]
+    },
+    {
+      "title": "榜单与合规过滤",
+      "icon": "remix-icon ri-filter-3-line",
+      "fields": [
+        {
+          "id": "usdfan_cinema_douban_api_proxy",
+          "type": "text",
+          "title": "豆瓣 API 代理前缀（可选）",
+          "default": "",
+          "placeholder": "留空默认直连 https://m.douban.com",
+          "desc": "若站点服务器访问豆瓣受限，可填写自建反代域名（例如 https://douban-proxy.example.com）。"
+        },
+        {
+          "id": "usdfan_cinema_douban_img_mode",
+          "type": "select",
+          "title": "豆瓣海报加载方式",
+          "default": "noreferrer",
+          "options": {
+            "noreferrer": "无 Referrer 直连 + 失败自动走服务端缓存代理（推荐）",
+            "cmliussss_tx": "腾讯云镜像域名 + 失败自动走服务端缓存代理",
+            "cmliussss_ali": "阿里云镜像域名 + 失败自动走服务端缓存代理",
+            "custom": "自定义图片代理前缀"
+          },
+          "desc": "所有方式均内置加载失败自动回退至站点已认证海报代理（Redis 24 小时缓存），确保海报不裂图。"
+        },
+        {
+          "id": "usdfan_cinema_douban_img_proxy",
+          "type": "text",
+          "title": "自定义豆瓣图片代理前缀",
+          "default": "",
+          "placeholder": "https://img-proxy.example.com/?url=",
+          "dependency": ["usdfan_cinema_douban_img_mode", "==", "custom"],
+          "desc": "系统会把原图地址 URL 编码后拼接在该前缀之后。"
+        },
+        {
+          "id": "usdfan_cinema_content_filter",
+          "type": "switcher",
+          "title": "开启敏感与伦理分类过滤",
+          "default": true,
+          "desc": "默认开启，自动屏蔽资源站中的成人、伦理、福利等违规分类与关键词内容。"
+        },
+        {
+          "id": "usdfan_cinema_custom_block_words",
+          "type": "textarea",
+          "rows": 4,
+          "title": "自定义追加屏蔽词",
+          "default": "",
+          "placeholder": "每行一个关键词，或用逗号分隔",
+          "dependency": ["usdfan_cinema_content_filter", "==", "true"],
+          "desc": "影片标题、分类或标签包含这些词时将从搜索与片库结果中隐藏。"
+        }
+      ]
+    }
+  ]
+}
