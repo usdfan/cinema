@@ -9,6 +9,8 @@ pub const SETTING_KEYS: &[&str] = &[
     "usdfan_cinema_title",
     "usdfan_cinema_default_engine",
     "usdfan_cinema_default_library_source",
+    "usdfan_cinema_sources",
+    // 保留旧版键读取，确保从 v1.0.0 / v1.0.1 升级时平滑兼容
     "usdfan_cinema_builtin_sources",
     "usdfan_cinema_custom_sources",
     "usdfan_cinema_sub_url",
@@ -328,6 +330,81 @@ pub fn simple_hash(input: &str) -> String {
     format!("{:016x}", hash)
 }
 
+fn parse_group_sources(val: &Value) -> Vec<SourceSite> {
+    let mut out = Vec::new();
+    for (idx, item) in parse_group_list(val).into_iter().enumerate() {
+        if !flag_of(&item["enabled"], true) {
+            continue;
+        }
+        let api = match item["api"].as_str().and_then(normalize_api_url) {
+            Some(u) => u,
+            None => continue,
+        };
+        let raw_key = text_of(&item["key"], &format!("src_{}", idx + 1));
+        let key = sanitize_source_key(&raw_key);
+        if key.is_empty() {
+            continue;
+        }
+        let name = text_of(&item["name"], &key);
+        let is_builtin = BUILTIN_SOURCES.iter().any(|(bk, _, _, _)| *bk == key);
+        out.push(SourceSite {
+            key,
+            name,
+            api,
+            builtin: is_builtin,
+        });
+    }
+    out
+}
+
+pub fn resolve_primary_sources(raw: &Value) -> Vec<SourceSite> {
+    let mut ordered_keys: Vec<String> = Vec::new();
+    let mut source_map: HashMap<String, SourceSite> = HashMap::new();
+
+    let mut upsert_source = |site: SourceSite| {
+        if !source_map.contains_key(&site.key) {
+            ordered_keys.push(site.key.clone());
+        }
+        source_map.insert(site.key.clone(), site);
+    };
+
+    // 优先使用新版统一可编辑列表 `usdfan_cinema_sources`（只要后台保存过，就完全尊重站长的增删改与排序）
+    let unified_val = raw.get("usdfan_cinema_sources").unwrap_or(&Value::Null);
+    if !unified_val.is_null() {
+        for site in parse_group_sources(unified_val) {
+            upsert_source(site);
+        }
+    } else {
+        // 首次安装尚未保存或从 v1.0.0/v1.0.1 升级：平滑兼容内置默认源 + 旧版自定义源
+        let enabled_builtin: HashSet<String> =
+            parse_string_list(&raw["usdfan_cinema_builtin_sources"])
+                .unwrap_or_else(default_enabled_builtin_keys)
+                .into_iter()
+                .map(|s| sanitize_source_key(&s))
+                .collect();
+
+        for (key, name, api, _) in BUILTIN_SOURCES {
+            if enabled_builtin.contains(*key) {
+                upsert_source(SourceSite {
+                    key: (*key).to_string(),
+                    name: (*name).to_string(),
+                    api: (*api).to_string(),
+                    builtin: true,
+                });
+            }
+        }
+
+        for site in parse_group_sources(&raw["usdfan_cinema_custom_sources"]) {
+            upsert_source(site);
+        }
+    }
+
+    ordered_keys
+        .into_iter()
+        .filter_map(|k| source_map.remove(&k))
+        .collect()
+}
+
 pub fn load_config() -> CinemaConfig {
     let raw = host_call(
         "options.module.get",
@@ -382,32 +459,9 @@ pub fn load_config() -> CinemaConfig {
         }
     }
 
-    // 1. 内置源合并
-    let enabled_builtin: HashSet<String> = parse_string_list(&raw["usdfan_cinema_builtin_sources"])
-        .unwrap_or_else(default_enabled_builtin_keys)
-        .into_iter()
-        .map(|s| sanitize_source_key(&s))
-        .collect();
-
+    // 1. 主播放源列表（新版统一列表优先，未保存时平滑兜底默认预置源）
     let mut ordered_keys: Vec<String> = Vec::new();
     let mut source_map: HashMap<String, SourceSite> = HashMap::new();
-
-    for (key, name, api, _) in BUILTIN_SOURCES {
-        if enabled_builtin.contains(*key) {
-            let k = (*key).to_string();
-            ordered_keys.push(k.clone());
-            source_map.insert(
-                k.clone(),
-                SourceSite {
-                    key: k,
-                    name: (*name).to_string(),
-                    api: (*api).to_string(),
-                    builtin: true,
-                },
-            );
-        }
-    }
-
     let mut upsert_source = |site: SourceSite| {
         if !source_map.contains_key(&site.key) {
             ordered_keys.push(site.key.clone());
@@ -415,33 +469,11 @@ pub fn load_config() -> CinemaConfig {
         source_map.insert(site.key.clone(), site);
     };
 
-    // 2. 后台自定义 group 源
-    for (idx, item) in parse_group_list(&raw["usdfan_cinema_custom_sources"])
-        .into_iter()
-        .enumerate()
-    {
-        if !flag_of(&item["enabled"], true) {
-            continue;
-        }
-        let api = match item["api"].as_str().and_then(normalize_api_url) {
-            Some(u) => u,
-            None => continue,
-        };
-        let raw_key = text_of(&item["key"], &format!("custom_{}", idx + 1));
-        let key = sanitize_source_key(&raw_key);
-        if key.is_empty() {
-            continue;
-        }
-        let name = text_of(&item["name"], &key);
-        upsert_source(SourceSite {
-            key,
-            name,
-            api,
-            builtin: false,
-        });
+    for site in resolve_primary_sources(&raw) {
+        upsert_source(site);
     }
 
-    // 3. 后台粘贴的 LunaTV JSON 源
+    // 2. 后台粘贴的批量 JSON 源（可选）
     let extra_json = text_of(&raw["usdfan_cinema_extra_json"], "");
     if !extra_json.is_empty() {
         for site in parse_lunatv_sources_json(&extra_json) {
@@ -449,7 +481,7 @@ pub fn load_config() -> CinemaConfig {
         }
     }
 
-    // 4. 远程 LunaTV 兼容订阅链接
+    // 3. 远程 JSON 订阅链接（可选）
     let sub_url = text_of(&raw["usdfan_cinema_sub_url"], "");
     if !sub_url.is_empty() {
         for site in fetch_remote_subscription(&sub_url) {
@@ -457,23 +489,10 @@ pub fn load_config() -> CinemaConfig {
         }
     }
 
-    // 若站长不小心把全部源都取消勾选且未添加自定义源，则回退默认内置源以防完全空白
-    let mut sources: Vec<SourceSite> = ordered_keys
+    let sources: Vec<SourceSite> = ordered_keys
         .into_iter()
         .filter_map(|k| source_map.remove(&k))
         .collect();
-    if sources.is_empty() {
-        for (key, name, api, enabled) in BUILTIN_SOURCES {
-            if *enabled {
-                sources.push(SourceSite {
-                    key: (*key).to_string(),
-                    name: (*name).to_string(),
-                    api: (*api).to_string(),
-                    builtin: true,
-                });
-            }
-        }
-    }
 
     let wanted_lib = sanitize_source_key(&text_of(&raw["usdfan_cinema_default_library_source"], "lzzy"));
     let default_library_source = if sources.iter().any(|s| s.key == wanted_lib) {
@@ -559,5 +578,23 @@ mod tests {
         assert_eq!(normalize_route("cinema/"), "/cinema");
         assert_eq!(normalize_route("  /movies/// "), "/movies");
         assert_eq!(normalize_route(""), "/cinema");
+    }
+
+    #[test]
+    fn unified_editable_sources_respects_deletions_and_edits() {
+        let saved = json!({
+            "usdfan_cinema_sources": [
+                { "key": "lzzy", "name": "量子新域名", "api": "https://new.lz.example/api.php/provide/vod/", "enabled": true },
+                { "key": "dead", "name": "已停用源", "api": "https://dead.example/vod/", "enabled": false }
+            ]
+        });
+        let list = resolve_primary_sources(&saved);
+        assert_eq!(list.len(), 1);
+        assert_eq!(list[0].key, "lzzy");
+        assert_eq!(list[0].api, "https://new.lz.example/api.php/provide/vod/");
+
+        // 未保存过时自动加载预置默认源
+        let fresh = resolve_primary_sources(&json!({}));
+        assert_eq!(fresh.len(), 10);
     }
 }

@@ -69,56 +69,49 @@
         {
           "type": "notice",
           "style": "info",
-          "content": "内置源均采用公开标准 MacCMS v10 JSON 采集接口。管理员进入影视中心页面后，可在顶栏右侧一键检测所有源的实时连通性与延迟。"
+          "content": "默认安装已预置 12 组公开 MacCMS v10 JSON 源，您可直接在此修改域名、拖拽排序、停用、删除或新增，任意源失效均无需更新模块代码。管理员可在影院顶栏右侧一键实时测活。"
         },
         {
-          "id": "usdfan_cinema_builtin_sources",
-          "type": "checkbox",
-          "title": "内置播放源",
-          "inline": true,
-          "default": ["lzzy", "snzy", "zuid", "wjzy", "subo", "jszy", "tyys", "ukzy", "hnzy", "mdzy"],
-          "options": {
-            "lzzy": "量子资源 (lzzy)",
-            "snzy": "索尼资源 (snzy)",
-            "zuid": "最大资源 (zuid)",
-            "wjzy": "无尽资源 (wjzy)",
-            "subo": "速播资源 (subo)",
-            "jszy": "极速资源 (jszy)",
-            "tyys": "天涯资源 (tyys)",
-            "ukzy": "U酷资源 (ukzy)",
-            "hnzy": "红牛资源 (hnzy)",
-            "mdzy": "魔都资源 (mdzy)",
-            "bfzy": "暴风资源 (bfzy)",
-            "ffzy": "非凡影视 (ffzy)"
-          },
-          "desc": "勾选需要启用的内置 MacCMS v10 播放源，建议保持 6–10 个以兼顾覆盖率与搜索速度。"
-        },
-        {
-          "id": "usdfan_cinema_custom_sources",
+          "id": "usdfan_cinema_sources",
           "type": "group",
-          "title": "自定义采集源",
+          "title": "播放源列表",
           "button_title": "添加播放源",
           "title_field": "name",
+          "accordion": true,
+          "default": [
+            { "_rid": "d1", "key": "lzzy", "name": "量子资源", "api": "https://cj.lziapi.com/api.php/provide/vod/", "enabled": true },
+            { "_rid": "d2", "key": "snzy", "name": "索尼资源", "api": "https://suoniapi.com/api.php/provide/vod/", "enabled": true },
+            { "_rid": "d3", "key": "zuid", "name": "最大资源", "api": "https://api.zuidapi.com/api.php/provide/vod/", "enabled": true },
+            { "_rid": "d4", "key": "wjzy", "name": "无尽资源", "api": "https://api.wujinapi.me/api.php/provide/vod/", "enabled": true },
+            { "_rid": "d5", "key": "subo", "name": "速播资源", "api": "https://subocaiji.com/api.php/provide/vod/", "enabled": true },
+            { "_rid": "d6", "key": "jszy", "name": "极速资源", "api": "https://jszyapi.com/api.php/provide/vod/", "enabled": true },
+            { "_rid": "d7", "key": "tyys", "name": "天涯资源", "api": "https://tyyszy.com/api.php/provide/vod/", "enabled": true },
+            { "_rid": "d8", "key": "ukzy", "name": "U酷资源", "api": "https://api.ukuapi88.com/api.php/provide/vod/", "enabled": true },
+            { "_rid": "d9", "key": "hnzy", "name": "红牛资源", "api": "https://www.hongniuzy2.com/api.php/provide/vod/", "enabled": true },
+            { "_rid": "d10", "key": "mdzy", "name": "魔都资源", "api": "https://www.mdzyapi.com/api.php/provide/vod/", "enabled": true },
+            { "_rid": "d11", "key": "bfzy", "name": "暴风资源", "api": "https://bfzyapi.com/api.php/provide/vod/", "enabled": false },
+            { "_rid": "d12", "key": "ffzy", "name": "非凡影视", "api": "https://cj.ffzyapi.com/api.php/provide/vod/", "enabled": false }
+          ],
           "fields": [
             {
               "id": "key",
               "type": "text",
               "title": "源标识 (key)",
-              "placeholder": "例如：myvod",
-              "desc": "仅支持字母、数字、下划线或连字符，若与内置源重名将覆盖内置地址。"
+              "placeholder": "例如：lzzy",
+              "desc": "仅支持字母、数字、下划线或连字符，全列表唯一。"
             },
             {
               "id": "name",
               "type": "text",
               "title": "显示名称",
-              "placeholder": "例如：自建高清源"
+              "placeholder": "例如：量子资源"
             },
             {
               "id": "api",
               "type": "text",
               "title": "MacCMS JSON 接口地址",
               "placeholder": "https://example.com/api.php/provide/vod/",
-              "desc": "须为完整 http(s):// 地址，兼容标准 ?ac=videolist JSON 响应。"
+              "desc": "完整 http(s):// 地址，兼容标准 ?ac=videolist JSON 响应；源站换域名时直接修改此处即可。"
             },
             {
               "id": "enabled",
@@ -131,20 +124,20 @@
         {
           "id": "usdfan_cinema_sub_url",
           "type": "text",
-          "title": "LunaTV 兼容远程订阅链接",
+          "title": "远程 JSON 源订阅链接（可选）",
           "default": "",
-          "placeholder": "https://example.com/lunatv-config.json",
-          "desc": "可选。填写符合 LunaTV/MoonTV 格式（含 api_site 对象）的 JSON 链接，服务端每小时自动缓存同步。"
+          "placeholder": "https://example.com/config.json（留空则不使用）",
+          "desc": "可选。用于自动同步社区维护的在线源清单（兼容 LunaTV / MoonTV 的 api_site 格式，每小时缓存更新），适合不想手动维护域名变更的站点。"
         },
         {
           "id": "usdfan_cinema_extra_json",
           "type": "code",
           "code_type": "json",
-          "rows": 8,
-          "title": "LunaTV 兼容 JSON 源配置",
+          "rows": 7,
+          "title": "批量导入 JSON 源配置（可选）",
           "default": "",
           "placeholder": "{\"api_site\": {\"demo\": {\"name\": \"示例源\", \"api\": \"https://example.com/api.php/provide/vod/\"}}}",
-          "desc": "可选。直接粘贴 LunaTV / MoonTV 的 api_site JSON 片段即可批量导入。"
+          "desc": "可选。不想在上方列表逐条添加时，可直接粘贴现成的 LunaTV / MoonTV 源 JSON 片段一次性批量追加（同 key 覆盖上方列表）。"
         }
       ]
     },
