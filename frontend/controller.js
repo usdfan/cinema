@@ -15,9 +15,26 @@
             var cdnBase = String(self.__moduleCdnUrl || '').replace(/\/+$/, '') + '/';
             var actionBase = String(self.__moduleUrl || '').replace(/\/+$/, '') + '/';
 
+            function loadScriptSafe(url) {
+                if (window.LS && LS.utils && typeof LS.utils.loadJS === 'function') {
+                    try {
+                        var maybe = LS.utils.loadJS(url);
+                        if (maybe && typeof maybe.then === 'function') return maybe;
+                    } catch (_e) {}
+                }
+                return new Promise(function (resolve, reject) {
+                    var s = document.createElement('script');
+                    s.src = url;
+                    s.async = true;
+                    s.onload = function () { resolve(); };
+                    s.onerror = function () { reject(new Error('加载模块脚本失败')); };
+                    document.head.appendChild(s);
+                });
+            }
+
             var ensureCore = window.UsdfanCinema
                 ? Promise.resolve()
-                : LS.utils.loadJS(cdnBase + 'module.js?v=' + encodeURIComponent(ver));
+                : loadScriptSafe(cdnBase + 'module.js?v=' + encodeURIComponent(ver));
 
             return ensureCore.then(function () {
                 page._cinemaApp = window.UsdfanCinema.launch({

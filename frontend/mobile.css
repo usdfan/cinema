@@ -8,7 +8,11 @@
 .ls-mb-cinema .usdfan-cinema-root {
     width: 100%;
     max-width: 100%;
-    padding: 0 14px 88px;
+    padding: 12px 14px 88px;
+}
+
+.ls-mb-cinema.has-own-nav .usdfan-cinema-root {
+    padding-top: 0;
 }
 
 .ls-mb-cinema.has-own-nav .cn-mb-header {
@@ -30,6 +34,10 @@
     border-radius: 0;
     background: transparent;
     padding: 0;
+    margin-bottom: 14px;
+}
+
+.ls-mb-cinema.has-own-nav .cn-topbar {
     margin-bottom: 0;
 }
 

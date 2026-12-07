@@ -47,10 +47,6 @@
     function loadScriptOnce(url) {
         if (scriptCache[url]) return scriptCache[url];
         scriptCache[url] = new Promise(function (resolve, reject) {
-            if (window.LS && LS.utils && typeof LS.utils.loadJS === 'function') {
-                LS.utils.loadJS(url).then(resolve, reject);
-                return;
-            }
             var el = document.createElement('script');
             el.src = url;
             el.async = true;
@@ -295,6 +291,7 @@
             if (veilEl && veilEl.isConnected) return veilEl;
             veilEl = document.createElement('div');
             veilEl.className = 'cn-lights-veil';
+            veilEl.innerHTML = '<button type="button" class="cn-lights-exit" data-exit-lights>恢复开灯 · Esc</button>';
             veilEl.addEventListener('click', function () {
                 setLightsOut(false);
             });
@@ -827,8 +824,15 @@
                     order.push(key);
                 } else {
                     map[key].items.push(item);
-                    if ((item.episode_count || 0) > (map[key].primary.episode_count || 0)) {
+                    var curPrimary = map[key].primary;
+                    if ((item.episode_count || 0) > (curPrimary.episode_count || 0)) {
                         map[key].primary = item;
+                    }
+                    // 优先保留有效 HTTPS 海报，避免部分源空图或 HTTP 混合内容导致灰框
+                    var pNow = String(map[key].primary.poster || '');
+                    var pCand = String(item.poster || '');
+                    if ((!pNow || pNow.indexOf('https://') !== 0) && pCand.indexOf('https://') === 0) {
+                        map[key].primary = Object.assign({}, map[key].primary, { poster: pCand });
                     }
                 }
             }

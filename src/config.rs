@@ -94,6 +94,7 @@ pub const DEFAULT_YELLOW_WORDS: &[&str] = &[
     "日本伦理",
     "港台三级",
     "三级片",
+    "电影解说",
     "成人",
     "av",
 ];

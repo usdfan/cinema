@@ -255,6 +255,72 @@ fn fetch_maccms_json(url: &str, timeout_ms: u64) -> Result<Value, String> {
     serde_json::from_str::<Value>(body).map_err(|_| "资源站返回 JSON 解析失败".to_string())
 }
 
+fn normalize_search_text(raw: &str) -> String {
+    raw.chars()
+        .filter(|c| {
+            !c.is_whitespace()
+                && !matches!(
+                    c,
+                    '·' | '-'
+                        | '_'
+                        | ':'
+                        | '：'
+                        | '!'
+                        | '！'
+                        | '?'
+                        | '？'
+                        | ','
+                        | '，'
+                        | '.'
+                        | '。'
+                        | '('
+                        | ')'
+                        | '（'
+                        | '）'
+                        | '['
+                        | ']'
+                        | '【'
+                        | '】'
+                        | '《'
+                        | '》'
+                        | '\''
+                        | '"'
+                        | '“'
+                        | '”'
+                )
+        })
+        .flat_map(|c| c.to_lowercase())
+        .collect()
+}
+
+/// 校验资源站返回的搜索条目是否与关键词相关（剔除部分源无命中时回退返回的无关首页片单）
+pub fn matches_search_query(query: &str, title: &str, sub_name: &str, actor: &str) -> bool {
+    let q_norm = normalize_search_text(query);
+    if q_norm.is_empty() {
+        return true;
+    }
+    let hay = normalize_search_text(&format!("{} {} {}", title, sub_name, actor));
+    if hay.contains(&q_norm) {
+        return true;
+    }
+    let tokens: Vec<String> = query
+        .split_whitespace()
+        .map(normalize_search_text)
+        .filter(|t| !t.is_empty())
+        .collect();
+    if tokens.len() > 1 && tokens.iter().all(|t| hay.contains(t.as_str())) {
+        return true;
+    }
+    let q_chars: Vec<char> = q_norm.chars().collect();
+    if q_chars.len() >= 3 {
+        let matched = q_chars.iter().filter(|&&c| hay.contains(c)).count();
+        if matched * 10 >= q_chars.len() * 8 {
+            return true;
+        }
+    }
+    false
+}
+
 pub fn search_one(cfg: &CinemaConfig, source_key: &str, query: &str, page: u64) -> Result<Value, String> {
     let site = cfg
         .find_source(source_key)
@@ -271,7 +337,7 @@ pub fn search_one(cfg: &CinemaConfig, source_key: &str, query: &str, page: u64) 
     }
     let pg = page.clamp(1, 20);
     let cache_key = format!(
-        "usdfan_cinema:search:{}:{}:{}:{}",
+        "usdfan_cinema:search2:{}:{}:{}:{}",
         site.key,
         if cfg.content_filter { "f1" } else { "f0" },
         pg,
@@ -292,6 +358,12 @@ pub fn search_one(cfg: &CinemaConfig, source_key: &str, query: &str, page: u64) 
     let mut items = Vec::new();
     if let Some(list) = data["list"].as_array() {
         for raw in list {
+            let raw_title = text_of(&raw["vod_name"], "");
+            let raw_sub = text_of(&raw["vod_sub"], "");
+            let raw_actor = text_of(&raw["vod_actor"], "");
+            if !matches_search_query(kw, &raw_title, &raw_sub, &raw_actor) {
+                continue;
+            }
             if let Some(item) = normalize_vod_item(cfg, site, raw, true) {
                 items.push(item);
             }
@@ -509,5 +581,13 @@ mod tests {
     fn extracts_four_digit_year() {
         assert_eq!(extract_year("2025-11-01"), "2025");
         assert_eq!(extract_year("未知"), "");
+    }
+
+    #[test]
+    fn filters_unrelated_maccms_fallback_search_results() {
+        assert!(matches_search_query("流浪地球", "流浪地球2", "", ""));
+        assert!(matches_search_query("沈腾", "欢迎来龙餐馆", "", "沈腾,马丽"));
+        assert!(!matches_search_query("流浪地球", "飞越生命：灵魂重燃", "", ""));
+        assert!(!matches_search_query("流浪地球", "异人酒店2", "", ""));
     }
 }

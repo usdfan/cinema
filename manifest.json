@@ -1,7 +1,7 @@
 {
   "module": {
     "id": "usdfan-pc-page-cinema",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "display-name": "影视中心",
     "summary": "LightSNS PC 与移动端双端影视点播中心：内置 12 组公开 MacCMS v10 播放源、豆瓣热榜与片库直览双引擎、前端并发多源聚合搜索、多信号 M3U8 智能去广告与测速换源、自托管 HLS 影院播放器（支持剧场熄灯与片头片尾跳过）及账号云端同步收藏与断点续播。"
   },

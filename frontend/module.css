@@ -1175,10 +1175,34 @@
     position: fixed;
     inset: 0;
     background: rgba(5, 6, 8, 0.94);
-    z-index: 9000;
+    z-index: 200000;
     opacity: 0;
     pointer-events: none;
     transition: opacity 220ms var(--cn-ease);
+}
+
+.cn-lights-exit {
+    position: fixed;
+    top: 18px;
+    inset-inline-end: 24px;
+    z-index: 200020;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(20, 23, 31, 0.92);
+    color: #f5f6f8;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cn-lights-exit:hover {
+    background: rgba(201, 42, 42, 0.9);
+    border-color: rgba(201, 42, 42, 0.95);
+    color: #ffffff;
 }
 
 body.usdfan-cinema-lights-out .cn-lights-veil {
@@ -1187,7 +1211,7 @@ body.usdfan-cinema-lights-out .cn-lights-veil {
 }
 
 body.usdfan-cinema-lights-out .cn-stage {
-    z-index: 9010;
+    z-index: 200010;
     box-shadow: 0 24px 80px rgba(0, 0, 0, 0.85);
 }
 
@@ -1497,7 +1521,7 @@ body.usdfan-cinema-lights-out .cn-stage {
 .cn-modal-host {
     position: fixed;
     inset: 0;
-    z-index: 9500;
+    z-index: 200030;
     background: rgba(17, 19, 24, 0.56);
     display: flex;
     align-items: center;
